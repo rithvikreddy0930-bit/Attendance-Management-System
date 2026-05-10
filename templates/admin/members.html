@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Members</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+      /* ===== FINAL FIX: fieldname - value ===== */
+
+.info-box-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.4;
+}
+
+.detail-label {
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Add the dash ONLY once */
+.detail-label::after {
+    content: " -";
+    margin-right: 4px;
+}
+
+.detail-value {
+    color: #1e293b;
+    font-weight: 600;
+    white-space: nowrap;          /* prevents gmail.co / m */
+    word-break: keep-all;
+}
+
+
+/* 🔥 FINAL FORCE FIX: label and value side-by-side */
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.info-box-inline {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.detail-label {
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+}
+
+/* add dash only once */
+.detail-label::after {
+    content: " -";
+    margin-right: 4px;
+}
+
+.detail-value {
+    font-weight: 600;
+    color: #1e293b;
+    white-space: nowrap;
+}
+
+    </style>
+</head>
+<body>
+
+<div class="page-bg members-bg">
+
+    <div class="page-panel">
+
+    <div class="panel-header improved-header" style="position: relative; display: flex; align-items: center;">
+
+    <button onclick="window.location.href='/admin'"
+        class="secondary-btn back-btn"
+        style="text-decoration: none;"> ← Back to Dashboard
+    </button>
+
+    <h2 class="panel-title centered-title" 
+        style="position: absolute; left: 50%; transform: translateX(-50%); margin: 0; padding: 0; white-space: nowrap;">
+        Council Members
+    </h2>
+
+    <a href="/admin/members/add" class="primary-btn" style="text-decoration: none; margin-left: auto;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+             style="margin-right:8px;">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Add Member
+    </a>
+
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, msg in messages %}
+      <div class="members-toast {{ 'toast-error' if category == 'error' else 'toast-success' }}">
+        {{ msg }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+        <div id="inlineError" class="inline-error hidden"></div>
+
+        <div class="members-search-bar">
+            <input
+                type="text"
+                id="memberSearch"
+                placeholder="Search by roll no, name, role, phone or email…"
+                autocomplete="off"
+            />
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+        </div>
+
+        <div id="noMembersFound" class="no-members hidden">
+            No members match your search
+        </div>
+
+        <div class="table-wrapper">
+    <table class="members-table" id="membersTable">
+
+        <colgroup>
+            <col style="width: 8%;">  <col style="width: 17%;"> <col style="width: 25%;"> <col style="width: 15%;"> <col style="width: 15%;"> <col style="width: 20%;"> </colgroup>
+
+        <thead>
+            <tr>
+                <th style="text-align: center;">S.No</th>
+                <th style="text-align: left; padding-left: 12px;">Roll No</th>
+                <th style="text-align: left;">Name</th>
+                <th style="text-align: center;">Year</th>
+                <th style="text-align: center;">Branch</th>
+                <th style="text-align: center;">Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for m in members %}
+
+        <tr class="member-row" data-id="{{ m[1] }}">
+
+            <td style="text-align: center;">{{ m[0] }}</td>
+
+            <td class="mono" style="text-align: left;">
+                <span class="view">{{ m[2] }}</span>
+                <input class="edit-input hidden" name="roll_no" value="{{ m[2] }}">
+            </td>
+
+            <td style="text-align: left; max-width: 0;"> <div class="scroll-cell" title="{{ m[3] }}">
+                    <span class="view">{{ m[3] }}</span>
+                </div>
+                <input class="edit-input hidden" name="name" value="{{ m[3] }}">
+            </td>
+
+            <td class="mono" style="text-align: center;">
+                <span class="view">{{ m[7] or "-" }}</span>
+            </td>
+
+            <td style="text-align: center;">
+                <span class="view">{{ m[8] or "-" }}</span>
+            </td>
+
+            <td class="action-cell">
+                
+                <button class="edit-btn" title="Edit">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" 
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor" 
+                         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                        <path d="m15 5 4 4"/>
+                    </svg>
+                </button>
+
+                <button class="save-btn hidden" title="Save">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" 
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor" 
+                         stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 6 9 17l-5-5"/>
+                    </svg>
+                </button>
+
+                <button class="cancel-btn hidden" title="Cancel">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" 
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor" 
+                         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18"/>
+                        <path d="m6 6 12 12"/>
+                    </svg>
+                </button>
+
+                <a href="/admin/members/delete/{{ m[1] }}" 
+                   class="delete-btn" 
+                   title="Remove Member">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" 
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor" 
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"/>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                        <line x1="10" x2="10" y1="11" y2="17"/>
+                        <line x1="14" x2="14" y1="11" y2="17"/>
+                    </svg>
+                </a>
+
+                <button class="expand-btn" title="View details">▾</button>
+
+            </td>
+        </tr>
+
+        <tr class="member-details hidden">
+            <td colspan="6">
+                <div class="details-panel">
+                    <div class="details-grid">
+
+                        <div class="detail-item">
+                            <div class="icon-box">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </div>
+                            <div class="info-box info-box-inline">
+                                <span class="detail-label">Role</span>
+                                <span class="detail-value">{{ m[4] or "-" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="icon-box">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                    <line x1="3" y1="9" x2="21" y2="9"/>
+                                    <line x1="9" y1="21" x2="9" y2="9"/>
+                                </svg>
+                            </div>
+                            <div class="info-box info-box-inline">
+                                <span class="detail-label">Section</span>
+                                <span class="detail-value">{{ m[9] or "-" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="icon-box">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67 A2 2 0 0 1 4.11 2h3 a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91 a16 16 0 0 0 6 6l1.27-1.27 a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 A2 2 0 0 1 22 16.92z"/>
+                                </svg>
+                            </div>
+                            <div class="info-box info-box-inline">
+                                <span class="detail-label">Phone</span>
+                                <span class="detail-value">{{ m[5] or "-" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="icon-box">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12 c0 1.1-.9 2-2 2H4 c-1.1 0-2-.9-2-2V6 c0-1.1.9-2 2-2z"/>
+                                    <polyline points="22,6 12,13 2,6"/>
+                                </svg>
+                            </div>
+                            <div class="info-box info-box-inline">
+                                <span class="detail-label">Email Address</span>
+                                <span class="detail-value">{{ m[6] or "-" }}</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </td>
+        </tr>
+
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+    </div>
+</div>
+
+<div id="deleteModal" class="modal-overlay modal-danger hidden">
+    <div class="modal-box">
+        <h3>Delete Member</h3>
+        <p>
+            Are you sure you want to delete this member?<br>
+            <span class="modal-warning">This action cannot be undone.</span>
+        </p>
+        <div class="modal-actions">
+            <button id="cancelDelete" class="modal-cancel">Cancel</button>
+            <button id="confirmDelete" class="modal-delete">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/members.js') }}"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const toasts = document.querySelectorAll('.members-toast');
+        if (toasts.length > 0) {
+            setTimeout(function() {
+                toasts.forEach(t => {
+                    t.style.transition = "opacity 0.5s ease";
+                    t.style.opacity = "0";
+                    setTimeout(() => t.remove(), 500); 
+                });
+            }, 3000);
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Event</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+
+<div class="page-bg attendance-bg">
+    <div class="page-panel attendance-panel create-event-panel">
+
+        <h2 class="panel-title">Create New Event</h2>
+        <p class="panel-subtitle">Define event and its date range</p>
+
+        <form method="POST" class="add-member-form">
+
+            <!-- Event Name -->
+            <div class="form-group">
+                <label>Event Name</label>
+                <input type="text" name="name" required>
+            </div>
+
+            <!-- Start Date -->
+            <div class="form-group">
+                <label>Start Date</label>
+                <div class="calendar-box full-width">
+                    <input
+                        type="text"
+                        id="startDate"
+                        name="start_date"
+                        placeholder="Select start date"
+                        readonly
+                        required>
+                    <span class="calendar-icon">📅</span>
+                </div>
+            </div>
+
+            <!-- End Date -->
+            <div class="form-group">
+                <label>End Date</label>
+                <div class="calendar-box full-width">
+                    <input
+                        type="text"
+                        id="endDate"
+                        name="end_date"
+                        placeholder="Select end date"
+                        readonly
+                        required>
+                    <span class="calendar-icon">📅</span>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+                <label>Description (optional)</label>
+                <textarea
+                    name="description"
+                    class="event-description"
+                    placeholder="Brief description about the event (optional)">
+                </textarea>
+            </div>
+
+            <!-- Actions -->
+            <div class="form-actions">
+               <button type="submit" 
+        class="primary-btn" 
+        style="width: fit-content; text-decoration: none; padding: 10px 20px; font-size: 14px; font-weight: 600;">
+    Save Event
+</button>
+               <a href="/admin/events" 
+   class="secondary-btn" 
+   style="text-decoration: none; padding: 10px 20px; font-size: 14px; font-weight: 600;">
+   Cancel
+</a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- Flatpickr -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+flatpickr("#startDate", {
+    dateFormat: "Y-m-d",
+    allowInput: false
+});
+
+flatpickr("#endDate", {
+    dateFormat: "Y-m-d",
+    allowInput: false
+});
+</script>
+
+</body>
+</html>

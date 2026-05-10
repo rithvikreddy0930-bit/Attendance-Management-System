@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Member</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            margin: 0;
+        }
+
+        /* ---------- Shared Background (Login + Dashboard) ---------- */
+        .page-bg {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0b5ed7, #f08c00);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px; 
+            box-sizing: border-box;
+        }
+
+        /* ---------- Shared White Panel (Compact Size) ---------- */
+        .page-panel {
+            background: white;
+            width: 100%;
+            /* CHANGED: Reduced from 1100px to 750px to make it compact */
+            max-width: 750px; 
+            /* CHANGED: Slightly reduced padding for a tighter look */
+            padding: 35px 40px; 
+            border-radius: 18px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.25);
+            overflow: hidden; 
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 640px) {
+            .page-panel {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-bg">
+
+        <div class="page-panel">
+            
+            <div class="mb-6 border-b border-gray-100 pb-4">
+                <h2 class="text-2xl font-bold text-gray-800">Add New Member</h2>
+                <p class="text-sm text-gray-500 mt-1">Enter the student's academic and personal details below.</p>
+            </div>
+
+            {% if error %}
+            <div class="mb-5 bg-red-50 border-l-4 border-red-500 p-3 rounded-r">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-red-700 font-medium">
+                            {{ error }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <form method="POST" onsubmit="return validateForm()" class="space-y-5">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Roll Number</label>
+                        <input 
+                            type="text" 
+                            name="roll_no" 
+                            required 
+                            value="{{ form.roll_no if form else '' }}"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-gray-50 focus:bg-white text-sm"
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Full Name</label>
+                        <input 
+                            type="text" 
+                            name="name" 
+                            required 
+                            value="{{ form.name if form else '' }}"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-gray-50 focus:bg-white text-sm"
+                        >
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Year</label>
+                        <div class="relative">
+                            <select name="year" required class="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-gray-50 focus:bg-white transition-all text-sm">
+                                <option value="">Select year</option>
+                                <option>1st</option>
+                                <option>2nd</option>
+                                <option>3rd</option>
+                                <option>4th</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-700">
+                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Branch</label>
+                        <div class="relative">
+                            <select name="branch" required class="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-gray-50 focus:bg-white transition-all text-sm">
+                                <option value="">Select branch</option>
+                                <option>CSE</option>
+                                <option>CSM</option>
+                                <option>ECE</option>
+                                <option>EEE</option>
+                                <option>IT</option>
+                                <option>MECH</option>
+                                <option>CIVIL</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-700">
+                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Section</label>
+                        <input 
+                            type="text" 
+                            name="section" 
+                            value="{{ form.section if form else '' }}"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-gray-50 focus:bg-white text-sm"
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Role</label>
+                        <input 
+                            type="text" 
+                            name="role" 
+                            placeholder="Core Member / Lead / etc"
+                            required 
+                            value="{{ form.role if form else '' }}"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-gray-50 focus:bg-white text-sm"
+                        >
+                    </div>
+                </div>
+
+                <hr class="border-gray-100 my-2">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Phone Number</label>
+                        <input 
+                            type="text" 
+                            name="phone" 
+                            id="phone"
+                            placeholder="10-digit number"
+                            maxlength="10"
+                            required 
+                            value="{{ form.phone if form else '' }}"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-gray-50 focus:bg-white text-sm"
+                        >
+                        <small class="text-red-500 text-xs mt-1 block h-4" id="phoneError"></small>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Email Address</label>
+                        <input 
+                            type="email" 
+                            name="email" 
+                            id="email"
+                            required 
+                            value="{{ form.email if form else '' }}"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-gray-50 focus:bg-white text-sm"
+                        >
+                        <small class="text-red-500 text-xs mt-1 block h-4" id="emailError"></small>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-6 rounded-lg shadow-md transition-all duration-200 transform hover:-translate-y-0.5 text-sm">
+                        Add Member
+                    </button>
+                    <a href="/admin/members" class="flex-1 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-2.5 px-6 rounded-lg shadow-sm text-center transition-colors duration-200 text-sm flex items-center justify-center">
+                        Cancel & Back
+                    </a>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+    function validateForm() {
+        const phone = document.getElementById("phone").value.trim();
+        const email = document.getElementById("email").value.trim();
+
+        const phoneError = document.getElementById("phoneError");
+        const emailError = document.getElementById("emailError");
+
+        phoneError.textContent = "";
+        emailError.textContent = "";
+
+        if (!/^\d{10}$/.test(phone)) {
+            phoneError.textContent = "Phone number must be exactly 10 digits";
+            return false;
+        }
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(email)) {
+            emailError.textContent = "Please enter a valid email address";
+            return false;
+        }
+
+        return true;
+    }
+    </script>
+
+</body>
+</html>

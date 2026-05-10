@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance Log</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <style>
+        /* =========================================
+           PROFESSIONAL DASHBOARD STYLES
+           ========================================= */
+        
+        /* --- 1. Top Header Bar --- */
+        .pro-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Back Button Icon Style */
+        .icon-back-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .icon-back-btn:hover {
+            background: #f8fafc;
+            color: #0f172a;
+            border-color: #cbd5e1;
+            transform: translateX(-2px);
+        }
+
+        .page-title-group h2 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1.2;
+        }
+        .page-title-group span {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        /* --- Right Side Actions (Calendar + Download) --- */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Calendar Input (Top Right) */
+        .calendar-wrapper {
+            position: relative;
+            width: 220px;
+        }
+        .calendar-wrapper input {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px 0 40px; /* Space for icon */
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            transition: border 0.2s;
+        }
+        .calendar-wrapper input:hover { border-color: #94a3b8; }
+        .calendar-wrapper input:focus { border-color: #3b82f6; outline: none; }
+        
+        .calendar-icon-overlay {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            pointer-events: none;
+        }
+
+        /* --- NEW: Download Dropdown Button --- */
+        .download-dropdown {
+            position: relative;
+        }
+
+        .btn-download {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 16px;
+            background: #0f172a; /* Professional Dark Blue/Black */
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-download:hover {
+            background: #334155;
+        }
+
+        .btn-download svg {
+            opacity: 0.9;
+        }
+
+        /* Dropdown Menu */
+        .dropdown-menu {
+            display: none; /* Hidden by default */
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 8px;
+            width: 180px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 50;
+            overflow: hidden;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeIn 0.15s ease-out;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px 16px;
+            text-align: left;
+            background: none;
+            border: none;
+            font-size: 13px;
+            color: #334155;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 2. Stats Dashboard Grid --- */
+        .stats-dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr; /* 2 parts info, 1 part present, 1 part absent */
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 16px 20px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Event Info Card (Blue Accent) */
+        .info-card {
+            border-left: 4px solid #3b82f6;
+            background: #f8fafc;
+        }
+        .info-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; font-weight: 600; margin-bottom: 4px; }
+        .info-value { font-size: 18px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px; }
+        .date-pill { font-size: 12px; background: #e2e8f0; padding: 2px 8px; border-radius: 4px; font-weight: 500; color: #475569; }
+
+        /* KPI Cards */
+        .kpi-card {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .kpi-card.green { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+        .kpi-card.red { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+        
+        .kpi-label { font-size: 14px; font-weight: 600; }
+        .kpi-value { font-size: 24px; font-weight: 800; }
+
+        /* --- 3. Search & Table --- */
+        .search-wrapper {
+            position: relative;
+            margin-bottom: 16px;
+        }
+        .search-wrapper input {
+            width: 100%;
+            height: 42px;
+            padding: 0 16px 0 42px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #fff;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .search-wrapper input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); outline: none; }
+        .search-icon-inside {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        /* Table Tweaks */
+        .attendance-table-wrapper {
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+        .attendance-table { margin: 0; }
+        .attendance-table th { background: #f8fafc; color: #475569; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; }
+        .attendance-table td { border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        .attendance-table tr:last-child td { border-bottom: none; }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-present { background: #dcfce7; color: #166534; }
+        .status-absent { background: #fee2e2; color: #991b1b; }
+
+        .empty-state { padding: 40px; text-align: center; color: #64748b; font-style: italic; }
+
+    </style>
+</head>
+
+<body>
+
+<div class="page-bg attendance-bg">
+
+    <div class="page-panel attendance-panel">
+
+        {% set ns = namespace(present=0, absent=0, total=0) %}
+        {% if attendance_data %}
+            {% for row in attendance_data %}
+                {% if row[2] == 1 %}
+                    {% set ns.present = ns.present + 1 %}
+                {% else %}
+                    {% set ns.absent = ns.absent + 1 %}
+                {% endif %}
+                {% set ns.total = ns.total + 1 %}
+            {% endfor %}
+        {% endif %}
+
+        <div class="pro-header">
+            <div class="header-left">
+                <a href="/admin" class="icon-back-btn" title="Back to Dashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+                </a>
+                <div class="page-title-group">
+                    <h2>Attendance Log</h2>
+                    <span>View and manage daily attendance</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                
+                <div class="calendar-wrapper">
+                    <svg class="calendar-icon-overlay" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <input type="text" id="attendanceCalendar" placeholder="Select Date" readonly>
+                </div>
+
+                <div class="download-dropdown">
+                    <button class="btn-download" onclick="toggleDownloadMenu()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download
+                    </button>
+                    <div id="downloadMenu" class="dropdown-menu">
+                        <a href="/admin/attendance/download/pdf?date={{ selected_date }}" class="dropdown-item">
+
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                            As PDF
+                        </a>
+                        <a href="/admin/attendance/download/excel?date={{ selected_date }}" class="dropdown-item">
+
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                            As Excel
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="stats-dashboard">
+            
+            <div class="stat-card info-card">
+                <div class="info-label">Current Session</div>
+                <div class="info-value">
+                    {% if event_name %}
+                        {{ event_name }}
+                    {% else %}
+                        No Event
+                    {% endif %}
+                    {% if selected_date %}
+                        <span class="date-pill">{{ selected_date }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="stat-card kpi-card green">
+                <span class="kpi-label">Total Present</span>
+                <span class="kpi-value">{{ ns.present }}</span>
+            </div>
+
+            <div class="stat-card kpi-card red">
+                <span class="kpi-label">Total Absent</span>
+                <span class="kpi-value">{{ ns.absent }}</span>
+            </div>
+        </div>
+
+        <div class="search-wrapper">
+            <svg class="search-icon-inside" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text"
+                   id="attendanceSearch"
+                   placeholder="Search members by Name or Roll No..."
+                   onkeyup="filterAttendance()">
+        </div>
+
+        <div class="attendance-table-wrapper">
+            {% if attendance_data %}
+            <table class="attendance-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px; text-align: center;">S.No</th>
+                        <th style="width: 150px;">Roll No</th>
+                        <th>Member Name</th>
+                        <th style="width: 120px; text-align: center;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in attendance_data %}
+                    <tr>
+                        <td style="text-align: center; color: #64748b;">{{ loop.index }}</td>
+                        <td style="font-family: monospace; font-size: 13px; font-weight: 500;">{{ row[0] }}</td>
+                        <td style="font-weight: 500; color: #334155;">{{ row[1] }}</td>
+                        <td style="text-align: center;">
+                            <span class="status-badge {{ 'status-present' if row[2] == 1 else 'status-absent' }}">
+                                {{ 'Present' if row[2] == 1 else 'Absent' }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                No attendance records found for this date.
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+Promise.all([
+    fetch("/admin/api/attendance/dates").then(res => res.json()),
+    fetch("/admin/api/events/calendar").then(res => res.json())
+]).then(([attendanceData, eventData]) => {
+
+    const validAttendanceDates = attendanceData.dates || attendanceData;
+    const eventDates = Object.keys(eventData);
+    const clickableAttendanceDates = validAttendanceDates;
+
+    const colorPalette = ["#fd7e14", "#28a745", "#007bff", "#6610f2", "#dc3545", "#ffc107", "#17a2b8", "#e83e8c"];
+    const eventColorMap = {};
+    let nextColorIndex = 0;
+
+    function getEventColor(eventName) {
+        if (!eventColorMap[eventName]) {
+            eventColorMap[eventName] = colorPalette[nextColorIndex];
+            nextColorIndex = (nextColorIndex + 1) % colorPalette.length;
+        }
+        return eventColorMap[eventName];
+    }
+
+    flatpickr("#attendanceCalendar", {
+        dateFormat: "Y-m-d",
+        defaultDate: "{{ selected_date }}",
+        enable: clickableAttendanceDates,
+
+        onChange: function (_, dateStr) {
+            window.location.href = "/admin/attendance/records?date=" + dateStr;
+        },
+
+        onDayCreate: function (_, __, ___, dayElem) {
+            const dateStr =
+                dayElem.dateObj.getFullYear() + "-" +
+                String(dayElem.dateObj.getMonth() + 1).padStart(2, "0") + "-" +
+                String(dayElem.dateObj.getDate()).padStart(2, "0");
+
+            if (eventDates.includes(dateStr)) {
+                const eventNames = eventData[dateStr];
+                const primaryEvent = eventNames[0];
+
+                dayElem.classList.add("event-day");
+                dayElem.dataset.event = eventNames.join(", ");
+
+                const assignedColor = getEventColor(primaryEvent);
+                dayElem.style.setProperty('--event-color', assignedColor);
+
+                const dayOfWeek = dayElem.dateObj.getDay();
+                if (dayOfWeek === 6) dayElem.classList.add("shift-left");
+                if (dayOfWeek === 0) dayElem.classList.add("shift-right");
+            }
+        }
+    });
+});
+
+function filterAttendance() {
+    const input = document.getElementById("attendanceSearch").value.toLowerCase();
+    document.querySelectorAll(".attendance-table tbody tr").forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+    });
+}
+
+// ✅ NEW: Toggle Dropdown Logic
+function toggleDownloadMenu() {
+    document.getElementById("downloadMenu").classList.toggle("show");
+}
+
+// Close dropdown if clicking outside
+window.onclick = function(event) {
+    if (!event.target.matches('.btn-download') && !event.target.closest('.btn-download')) {
+        var dropdowns = document.getElementsByClassName("dropdown-menu");
+        for (var i = 0; i < dropdowns.length; i++) {
+            var openDropdown = dropdowns[i];
+            if (openDropdown.classList.contains('show')) {
+                openDropdown.classList.remove('show');
+            }
+        }
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CIE Administration Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="page-bg">
+
+    <div class="page-panel">
+
+        <!-- ===== TOP BAR ===== -->
+        <div style="
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+        ">
+
+            <!-- LEFT EMPTY (BALANCE) -->
+            <div></div>
+
+            <!-- ===== CENTER HEADING (TRUE CENTER) ===== -->
+            <div style="text-align: center;">
+                <h2 class="panel-title">CIE Administration Panel</h2>
+                <p class="panel-subtitle">
+                    Manage members, attendance, and events
+                </p>
+            </div>
+
+            <!-- ===== RIGHT ACTIONS ===== -->
+            <div style="display: flex; gap: 10px; align-items: center; justify-content: flex-end;">
+                <!-- Academic Control -->
+                <a href="/academic-control"
+                   style="
+                        font-size: 14px;
+                        text-decoration: none;
+                        padding: 7px 14px;
+                        border-radius: 6px;
+                        background: #f3f4f6;
+                        color: #333;
+                        border: 1px solid #d0d0d0;
+                   "
+                   title="Manage academic semesters">
+                    🎓 Academic Control
+                </a>
+
+                <!-- Sign Out -->
+                <a href="/logout"
+                   style="
+                        font-size: 14px;
+                        text-decoration: none;
+                        color: #d11a2a;
+                        padding: 6px 10px;
+                   ">
+                    Sign Out
+                </a>
+            </div>
+        </div>
+
+        <!-- ===== FLASH TOASTS ===== -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="toast-alert {{ category }}">
+                  {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- ===== DASHBOARD GRID ===== -->
+        <div class="dashboard-grid">
+
+            <!-- ROW 1 -->
+            <a href="/admin/members" class="dashboard-btn">
+                👥
+                <span>Manage Members</span>
+            </a>
+
+            {% if read_only %}
+                <div
+                    class="dashboard-btn"
+                    title="Past semesters are read-only"
+                    style="opacity: 0.6; cursor: not-allowed;"
+                >
+                    ✅
+                    <span>Mark Attendance</span>
+                </div>
+            {% else %}
+                <a href="/admin/attendance" class="dashboard-btn">
+                    ✅
+                    <span>Mark Attendance</span>
+                </a>
+            {% endif %}
+
+            <a href="/admin/attendance/records" class="dashboard-btn">
+                📄
+                <span>Attendance Records</span>
+            </a>
+
+            <!-- ROW 2 (CENTERED, EQUAL SPACE BOTH SIDES) -->
+          <!-- ROW 2 (CENTERED, SAME SIZE AS OTHERS) -->
+<!-- ROW 2 (CENTERED, SAME SIZE, PERFECTLY BALANCED) -->
+<div style="
+                grid-column: 1 / -1;
+                display: flex;
+                justify-content: center;
+                gap: 20px; /* Adjusts the space between the two buttons */
+            ">
+                <a href="/admin/events" class="dashboard-btn" style="width: calc((100% - 40px) / 3);">
+                    📅
+                    <span>Event Management</span>
+                </a>
+
+                <a href="/admin/attendance/percentage" class="dashboard-btn" style="width: calc((100% - 40px) / 3);">
+                    📈
+                    <span>Attendance Percentage</span>
+                </a>
+
+            </div>
+
+
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ===== AUTO-HIDE TOAST ===== -->
+<script>
+setTimeout(() => {
+    const alert = document.querySelector(".toast-alert");
+    if (alert) {
+        alert.style.opacity = "0";
+        alert.style.transition = "opacity 0.4s ease";
+        setTimeout(() => alert.remove(), 400);
+    }
+}, 3000);
+</script>
+
+</body>
+</html>
